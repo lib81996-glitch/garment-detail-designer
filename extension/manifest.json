@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "服装细节设计器 · GPT协同侧边栏",
+  "short_name": "GPT文案侧栏",
+  "version": "2.0.0",
+  "description": "在服装细节设计器与ChatGPT网页之间传递原始细节图、提示词和JSON文案。",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "scripting",
+    "clipboardRead",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8765/*",
+    "http://localhost:8765/*",
+    "https://chatgpt.com/*"
+  ],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "action": {
+    "default_title": "打开GPT协同侧边栏"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:8765/*",
+        "http://localhost:8765/*"
+      ],
+      "js": ["content-designer.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["workflow_utils.js", "content-chatgpt.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

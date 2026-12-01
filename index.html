@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>服装细节设计器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">衣</div>
+        <div>
+          <strong>服装细节设计器</strong>
+          <span>便携版 · 扩展协同</span>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="newProjectBtn" class="tool-btn">新建</button>
+        <button id="openProjectBtn" class="tool-btn">打开</button>
+        <button id="saveProjectBtn" class="tool-btn">保存</button>
+        <button id="undoBtn" class="icon-btn" title="撤销" aria-label="撤销">↶</button>
+        <button id="redoBtn" class="icon-btn" title="重做" aria-label="重做">↷</button>
+      </div>
+
+      <div class="canvas-switch" role="group" aria-label="画布尺寸">
+        <button data-layout="portrait" class="size-btn active">3:4 · 1800×2400</button>
+        <button data-layout="square" class="size-btn">1:1 · 2000×2000</button>
+      </div>
+
+      <div class="toolbar-group zoom-group">
+        <button id="zoomOutBtn" class="icon-btn" aria-label="缩小预览">−</button>
+        <span id="zoomLabel">32%</span>
+        <button id="zoomInBtn" class="icon-btn" aria-label="放大预览">＋</button>
+        <button id="fitBtn" class="tool-btn">适应窗口</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="exportJpgBtn" class="tool-btn">导出 JPG</button>
+        <button id="exportPngBtn" class="primary-btn">导出 PNG</button>
+        <button id="exportDetailFilesBtn" class="tool-btn">导出细节图到任务</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-sidebar">
+        <section class="panel-section task-section">
+          <div class="section-heading">
+            <div>
+              <h2>任务列表</h2>
+              <span id="currentTaskMeta">未选择任务</span>
+            </div>
+            <button id="selectTaskRootBtn" class="small-btn">选择根目录</button>
+          </div>
+          <div id="taskRootMeta" class="task-root-meta">请先选择任务根目录</div>
+          <div class="task-create-row task-create-grid">
+            <input id="newTaskNameInput" type="text" maxlength="60" placeholder="输入任务名称">
+            <select id="newTaskTemplateSelect" aria-label="细节布局模板">
+              <option value="4">4图固定布局</option>
+              <option value="6">6图固定布局</option>
+            </select>
+            <button id="createTaskBtn" class="primary-btn" type="button">新建任务</button>
+          </div>
+          <div id="taskList" class="task-list"></div>
+          <p class="hint">新建任务会同时建立任务文件夹、细节图、人物图和成品图子文件夹。删除任务只从列表移除，磁盘文件夹保留。</p>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>素材管理</h2>
+          </div>
+
+          <div class="upload-card" id="portraitPersonCard">
+            <div>
+              <strong>人物大图（3:4）</strong>
+              <span id="portraitPersonMeta">未导入</span>
+            </div>
+            <button id="uploadPortraitPersonBtn" class="small-btn">导入 / 替换</button>
+            <input id="portraitPersonInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <div class="upload-card stacked-card" id="squarePersonCard">
+            <div>
+              <strong>人物大图（1:1）</strong>
+              <span id="squarePersonMeta">未导入</span>
+            </div>
+            <button id="uploadSquarePersonBtn" class="small-btn">导入 / 替换</button>
+            <input id="squarePersonInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+        </section>
+
+        <section class="panel-section detail-section">
+          <div class="section-heading">
+            <div>
+              <h2>细节图</h2>
+              <span id="detailCount">0 / 6</span>
+            </div>
+            <button id="uploadDetailBtn" class="small-btn">＋ 上传细节图</button>
+            <input id="detailInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+          </div>
+          <div id="detailList" class="detail-list"></div>
+          <div class="fixed-layout-meta">
+            <strong id="templateModeLabel">4图固定布局</strong>
+            <span>槽位中心固定，框体只围绕中心改变大小与形状</span>
+          </div>
+          <p class="hint">布局在新建任务时确定。人物定位点、折线转折点和框内裁切仍可调整。</p>
+        </section>
+      </aside>
+
+      <section class="canvas-area" aria-label="设计画布">
+        <div class="canvas-toolbar">
+          <span id="canvasInfo">3:4 · 1800 × 2400 px</span>
+          <span id="selectionInfo">未选择元素</span>
+        </div>
+        <div id="canvasViewport" class="canvas-viewport">
+          <div id="canvasStage" class="canvas-stage">
+            <canvas id="personCanvas" class="person-canvas" width="1800" height="2400"></canvas>
+            <canvas id="designCanvas" class="design-canvas" width="1800" height="2400"></canvas>
+          </div>
+        </div>
+        <div class="statusbar">
+          <span id="statusText">准备就绪</span>
+          <span>所有图片只做本地排版，不上传网络。</span>
+        </div>
+      </section>
+
+      <aside class="sidebar right-sidebar">
+        <div class="inspector-tabs" role="tablist">
+          <button class="inspector-tab active" data-panel="canvasPanel">画布</button>
+          <button class="inspector-tab" data-panel="personPanel">人物</button>
+          <button class="inspector-tab" data-panel="detailPanel">细节</button>
+          <button class="inspector-tab gpt-tab" data-panel="deepSeekPanel">GPT文案</button>
+        </div>
+
+        <section id="canvasPanel" class="inspector-panel active">
+          <h2>画布设置</h2>
+          <label class="field">
+            <span>英文标题</span>
+            <input id="englishTitleInput" type="text" value="DESIGN DETAILS" maxlength="40">
+          </label>
+          <label class="field">
+            <span>中文标题</span>
+            <input id="chineseTitleInput" type="text" value="设计细节" maxlength="20">
+          </label>
+          <label class="field inline-field">
+            <span>显示标题</span>
+            <input id="showTitleInput" type="checkbox" checked>
+          </label>
+          <label class="field">
+            <span>背景色</span>
+            <input id="backgroundColorInput" type="color" value="#ffffff">
+          </label>
+
+          <h3>统一文字样式</h3>
+          <p class="hint compact-hint">以下设置同时应用到全部卖点，并在3:4与1:1两个尺寸中同步。</p>
+          <label class="field">
+            <span>文字框宽度 <strong id="textBoxWidthValue">470 px</strong></span>
+            <input id="textBoxWidthInput" type="range" min="220" max="900" step="2" value="470">
+          </label>
+          <label class="field">
+            <span>框体上边距 <strong id="textMarginTopValue">38 px</strong></span>
+            <input id="textMarginTopInput" type="range" min="0" max="220" step="2" value="38">
+          </label>
+          <label class="field">
+            <span>标题与描述间距 <strong id="titleDescriptionGapValue">54 px</strong></span>
+            <input id="titleDescriptionGapInput" type="range" min="20" max="160" step="2" value="54">
+          </label>
+          <label class="field">
+            <span>标题字号 <strong id="titleFontSizeValue">31 px</strong></span>
+            <input id="titleFontSizeInput" type="range" min="16" max="72" step="1" value="31">
+          </label>
+          <label class="field">
+            <span>标题行高 <strong id="titleLineHeightValue">42 px</strong></span>
+            <input id="titleLineHeightInput" type="range" min="22" max="100" step="1" value="42">
+          </label>
+          <label class="field">
+            <span>描述字号 <strong id="descriptionFontSizeValue">24 px</strong></span>
+            <input id="descriptionFontSizeInput" type="range" min="14" max="56" step="1" value="24">
+          </label>
+          <label class="field">
+            <span>描述行高 <strong id="descriptionLineHeightValue">36 px</strong></span>
+            <input id="descriptionLineHeightInput" type="range" min="18" max="88" step="1" value="36">
+          </label>
+          <label class="field">
+            <span>标题左右 <strong id="titleOffsetXValue">0 px</strong></span>
+            <input id="titleOffsetXInput" type="range" min="-800" max="800" step="2" value="0">
+          </label>
+          <label class="field">
+            <span>标题上下 <strong id="titleOffsetYValue">0 px</strong></span>
+            <input id="titleOffsetYInput" type="range" min="-800" max="800" step="2" value="0">
+          </label>
+          <label class="field">
+            <span>描述左右 <strong id="descriptionOffsetXValue">0 px</strong></span>
+            <input id="descriptionOffsetXInput" type="range" min="-800" max="800" step="2" value="0">
+          </label>
+          <label class="field">
+            <span>描述上下 <strong id="descriptionOffsetYValue">0 px</strong></span>
+            <input id="descriptionOffsetYInput" type="range" min="-800" max="800" step="2" value="0">
+          </label>
+          <label class="field">
+            <span>标题颜色</span>
+            <input id="titleColorInput" type="color" value="#11151d">
+          </label>
+          <label class="field">
+            <span>描述颜色</span>
+            <input id="descriptionColorInput" type="color" value="#2f3542">
+          </label>
+          <label class="field">
+            <span>文字描边颜色</span>
+            <input id="textStrokeColorInput" type="color" value="#ffffff">
+          </label>
+          <label class="field">
+            <span>文字描边宽度 <strong id="textStrokeWidthValue">0 px</strong></span>
+            <input id="textStrokeWidthInput" type="range" min="0" max="12" step="1" value="0">
+          </label>
+
+          <h3>统一线条与节点</h3>
+          <p class="hint compact-hint">颜色、粗细、定位点和特写框描边在两个尺寸中完全同步。</p>
+          <label class="field">
+            <span>线条颜色</span>
+            <input id="lineColorInput" type="color" value="#22252b">
+          </label>
+          <label class="field">
+            <span>线条宽度 <strong id="lineWidthValue">3 px</strong></span>
+            <input id="lineWidthInput" type="range" min="1" max="12" step="1" value="3">
+          </label>
+          <label class="field">
+            <span>定位点颜色</span>
+            <input id="anchorColorInput" type="color" value="#2674ff">
+          </label>
+          <label class="field">
+            <span>定位点大小 <strong id="anchorSizeValue">12 px</strong></span>
+            <input id="anchorSizeInput" type="range" min="6" max="28" step="1" value="12">
+          </label>
+          <label class="field">
+            <span>特写框描边颜色</span>
+            <input id="circleStrokeColorInput" type="color" value="#d7dbe3">
+          </label>
+          <label class="field">
+            <span>特写框描边宽度 <strong id="circleStrokeWidthValue">3 px</strong></span>
+            <input id="circleStrokeWidthInput" type="range" min="0" max="12" step="1" value="3">
+          </label>
+        </section>
+
+        <section id="personPanel" class="inspector-panel">
+          <h2>人物背景</h2>
+          <p id="personMeta" class="hint compact-hint">当前尺寸未导入人物图。</p>
+          <div id="personEmpty" class="empty-state">3:4人物图必须为1800×2400；1:1人物图必须为2000×2000。</div>
+          <div id="personControls" hidden aria-hidden="true">
+            <input id="personScaleInput" type="range" value="100"><strong id="personScaleValue">100%</strong>
+            <button id="centerPersonBtn" type="button">固定</button><button id="fitPersonBtn" type="button">固定</button>
+            <input id="lockPersonInput" type="checkbox" checked>
+          </div>
+          <div class="fixed-person-note">
+            <strong>原像素直接填充</strong>
+            <span>不缩放、不裁切、不拉伸、不拖动。人物图只在导入、切换尺寸或切换任务时重绘。</span>
+          </div>
+        </section>
+
+        <section id="deepSeekPanel" class="inspector-panel">
+          <h2>GPT 文案</h2>
+          <p class="hint compact-hint">推荐使用Google Chrome扩展侧边栏：同一窗口准备编号拼图、填入ChatGPT、读取JSON并同步回当前任务。</p>
+
+          <div class="extension-workflow-card">
+            <div class="extension-status-row">
+              <strong>扩展协同</strong>
+              <span id="extensionBridgeStatus">等待扩展连接</span>
+            </div>
+            <button id="prepareExtensionWorkflowBtn" class="primary-btn full-width-btn" type="button">准备当前4图/6图分析数据</button>
+            <p class="hint compact-hint">先在浏览器扩展管理页加载本项目的 extension 文件夹，再点击工具栏扩展图标打开侧边栏。</p>
+          </div>
+
+          <details class="manual-fallback">
+            <summary>手动剪贴板备用流程</summary>
+
+          <h3>1. 复制分析提示词</h3>
+          <label class="field">
+            <span>提示词会按当前细节图数量自动更新</span>
+            <textarea id="deepSeekPromptOutput" class="prompt-output" rows="10" readonly></textarea>
+          </label>
+          <button id="copyDeepSeekPromptBtn" class="primary-btn full-width-btn" type="button">复制 GPT 提示词</button>
+
+          <h3>2. 粘贴整体文案</h3>
+          <label class="field batch-copy-field">
+            <span>支持纯 JSON、JSON 数组或带 ```json 代码框的内容</span>
+            <textarea id="batchCopyInput" rows="9" placeholder='粘贴 ChatGPT 返回内容，例如：
+{"items":[{"title":"领口按扣结构","description":"领口加入按扣细节，强化整体层次与利落造型。"}]}'></textarea>
+          </label>
+          <div class="button-row">
+            <button id="parseBatchCopyBtn" class="primary-btn" type="button">解析文案</button>
+            <button id="clearBatchCopyBtn" class="small-btn" type="button">清空</button>
+          </div>
+
+          <div id="batchCopyStatus" class="batch-copy-status">请先上传细节图，再复制对应数量的提示词。</div>
+
+          <h3>3. 调整文案顺序</h3>
+          <div id="batchCopyList" class="batch-copy-list"></div>
+          <button id="applyBatchCopyBtn" class="primary-btn full-width-btn" type="button" disabled>按编号应用全部文案</button>
+          </details>
+        </section>
+
+        <section id="detailPanel" class="inspector-panel">
+          <h2>细节设置</h2>
+          <div id="detailEmpty" class="empty-state">请上传并选择一张细节图。</div>
+          <div id="detailControls" hidden>
+            <div class="segmented" role="group" aria-label="细节编辑模式">
+              <button id="layoutModeBtn" class="seg-btn active">整体布局</button>
+              <button id="cropModeBtn" class="seg-btn">框内裁切</button>
+              <button id="textModeBtn" class="seg-btn">文字编辑</button>
+            </div>
+
+            <label class="field">
+              <span>卖点标题</span>
+              <input id="detailTitleInput" type="text" maxlength="40">
+            </label>
+            <label class="field">
+              <span>描述文案</span>
+              <textarea id="detailDescriptionInput" rows="3" maxlength="120"></textarea>
+            </label>
+
+            <h3>特写框</h3>
+            <p class="hint compact-hint">形状、尺寸、圆角和框内裁切会同步到另一个尺寸；槽位中心、定位点和转折点仍分别保存。</p>
+            <label class="field">
+              <span>形状</span>
+              <select id="detailShapeInput">
+                <option value="circle">圆形</option>
+                <option value="roundedRect">圆角矩形</option>
+              </select>
+            </label>
+            <div id="circleSizeControls">
+              <label class="field">
+                <span>直径 <strong id="circleDiameterValue">320 px</strong></span>
+                <input id="circleDiameterInput" type="range" min="180" max="600" step="2" value="320">
+              </label>
+            </div>
+            <div id="roundedRectSizeControls" hidden>
+              <label class="field">
+                <span>宽度 <strong id="rectWidthValue">420 px</strong></span>
+                <input id="rectWidthInput" type="range" min="220" max="800" step="2" value="420">
+              </label>
+              <label class="field">
+                <span>高度 <strong id="rectHeightValue">300 px</strong></span>
+                <input id="rectHeightInput" type="range" min="160" max="650" step="2" value="300">
+              </label>
+              <label class="field">
+                <span>圆角 <strong id="cornerRadiusValue">36 px</strong></span>
+                <input id="cornerRadiusInput" type="range" min="0" max="160" step="1" value="36">
+              </label>
+            </div>
+
+            <h3>框内图片</h3>
+            <label class="field">
+              <span>缩放 <strong id="cropScaleValue">100%</strong></span>
+              <input id="cropScaleInput" type="range" min="50" max="400" step="1" value="100">
+            </label>
+            <div class="button-row">
+              <button id="resetCropBtn" class="small-btn">重置裁切</button>
+              <button id="focusCircleBtn" class="small-btn">定位特写框</button>
+            </div>
+
+            <div class="detail-actions">
+              <button id="duplicateDetailBtn" class="small-btn">复制当前卖点</button>
+              <button id="replaceDetailBtn" class="small-btn">替换当前图片</button>
+            </div>
+            <div class="danger-zone">
+              <button id="deleteDetailBtn" class="danger-btn">删除当前细节</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <input id="projectInput" type="file" accept="application/json,.json" hidden>
+  <input id="replaceDetailInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="geometry.js"></script>
+  <script src="copy_import.js"></script>
+  <script src="task_files.js"></script>
+  <script src="detail_alignment.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

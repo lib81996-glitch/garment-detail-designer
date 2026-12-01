@@ -1,0 +1,60 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --text: #171a21;
+  --muted: #71798a;
+  --line: #e2e6ee;
+  --blue: #2674ff;
+  --purple: #6250c8;
+  --green: #24713e;
+  --red: #a32929;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
+body { min-width: 300px; }
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+.panel-shell { display: grid; gap: 10px; height: 100vh; padding: 12px; overflow-y: auto; overscroll-behavior: contain; }
+.panel-header { position: sticky; top: 0; z-index: 4; display: flex; background: var(--bg); align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 8px; }
+.panel-header h1 { margin: 0; font-size: 16px; }
+.panel-header p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+.badge { padding: 5px 8px; border-radius: 999px; background: #eceff4; color: var(--muted); font-size: 9px; }
+.badge.ready { background: #e8f8ee; color: var(--green); }
+.badge.error { background: #fff0f0; color: var(--red); }
+.step-card { display: grid; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.step-title { display: flex; align-items: center; gap: 8px; }
+.step-title span { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 7px; background: #edf4ff; color: var(--blue); font-size: 11px; font-weight: 800; }
+.step-title strong { font-size: 12px; }
+button { min-height: 36px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--text); font-size: 11px; }
+button:hover:not(:disabled) { border-color: #b9c9ea; background: #f8faff; }
+button.primary { border-color: var(--blue); background: var(--blue); color: #fff; font-weight: 700; }
+.button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.summary-box { padding: 9px 10px; border-radius: 9px; background: #f6f8fb; color: var(--muted); font-size: 10px; line-height: 1.55; overflow-wrap: anywhere; }
+.summary-box.ready { background: #eef9f2; color: var(--green); }
+.summary-box.error { background: #fff1f1; color: var(--red); }
+.preview-frame { display: grid; place-items: center; min-height: 220px; overflow: hidden; border: 1px dashed #cfd6e3; border-radius: 10px; background: #f8f9fc; }
+.preview-frame img { display: block; width: 100%; max-height: 520px; object-fit: contain; background: #fff; }
+.empty { color: var(--muted); font-size: 10px; }
+.note { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.55; }
+.result-list { display: grid; gap: 7px; }
+.result-item { padding: 8px; border: 1px solid var(--line); border-radius: 9px; }
+.result-item strong { display: block; font-size: 10px; }
+.result-item p { margin: 4px 0 0; color: var(--muted); font-size: 9px; line-height: 1.45; }
+.final-step { border-color: #cbc3ff; background: #faf9ff; }
+.status-bar { position: sticky; bottom: 0; padding: 9px 10px; border-radius: 9px; background: #20242d; color: #fff; font-size: 9px; line-height: 1.45; }
+.status-bar.error { background: #a32929; }
+
+.preview-note { margin: -2px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; }
+
+.manual-json-field { display: grid; gap: 7px; margin-top: 10px; }
+.manual-json-field span { color: #6c7383; font-size: 11px; line-height: 1.45; }
+.manual-json-field textarea { width: 100%; min-height: 96px; padding: 10px; border: 1px solid #dfe4ee; border-radius: 10px; resize: vertical; background: #fff; color: #1c2230; font: 12px/1.5 Consolas, "Microsoft YaHei", sans-serif; }
+.manual-json-field textarea:focus { outline: 0; border-color: #2674ff; box-shadow: 0 0 0 3px rgba(38,116,255,0.10); }
+#parseManualJsonBtn { width: 100%; margin-top: 8px; }
+
+.header-actions { display: flex; align-items: center; gap: 7px; }
+.compat-close { width: 30px; min-height: 30px; height: 30px; padding: 0; border-radius: 8px; font-size: 20px; line-height: 28px; }
+body.embedded-panel { min-width: 0; }
+body.embedded-panel .panel-shell { padding-top: 8px; }

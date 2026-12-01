@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>服装文案GPT侧边栏</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <main class="panel-shell">
+    <header class="panel-header">
+      <div>
+        <h1>服装文案协同</h1>
+        <p>设计器 ↔ ChatGPT</p>
+      </div>
+      <span id="connectionBadge" class="badge">未连接</span>
+    </header>
+
+    <section class="step-card">
+      <div class="step-title"><span>1</span><strong>读取当前任务</strong></div>
+      <div id="taskSummary" class="summary-box">请先启动设计器并打开任务。</div>
+      <button id="fetchWorkflowBtn" class="primary" type="button">从设计器读取分析数据</button>
+    </section>
+
+    <section class="step-card">
+      <div class="step-title"><span>2</span><strong>核对编号分析图</strong></div>
+      <div class="preview-frame" title="自动发送优先使用原始细节图">
+        <img id="analysisPreview" alt="编号分析图预览" hidden>
+        <div id="previewEmpty" class="empty">尚未读取分析图</div>
+      </div>
+      <p class="preview-note">预览只用于核对01、02、03……顺序；自动填入优先上传原始PNG/JPG图片。超过20MB或不兼容格式时使用兼容图。</p>
+      <div class="button-grid">
+        <button id="copyImageBtn" type="button" disabled>复制分析图</button>
+        <button id="copyPromptBtn" type="button" disabled>复制GPT提示词</button>
+      </div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-title"><span>3</span><strong>发送到ChatGPT</strong></div>
+      <button id="openChatGPTBtn" class="primary" type="button">打开 / 切换到ChatGPT</button>
+      <button id="fillChatGPTBtn" type="button" disabled>自动填入图片与提示词</button>
+      <p class="note">自动填入后仍由你检查并点击发送，不会代替你提交消息。</p>
+    </section>
+
+    <section class="step-card">
+      <div class="step-title"><span>4</span><strong>读取返回JSON</strong></div>
+      <div class="button-grid">
+        <button id="readPageBtn" type="button" disabled>读取页面结果</button>
+        <button id="readClipboardBtn" type="button" disabled>读取剪贴板</button>
+      </div>
+      <div id="resultStatus" class="summary-box">等待ChatGPT返回。</div>
+      <label class="manual-json-field">
+        <span>剪贴板权限被拒绝时，在下面按 Ctrl+V</span>
+        <textarea id="manualJsonInput" placeholder='粘贴 ChatGPT 返回的 {"items":[...]} JSON'></textarea>
+      </label>
+      <button id="parseManualJsonBtn" type="button">解析粘贴内容</button>
+      <div id="resultList" class="result-list"></div>
+    </section>
+
+    <section class="step-card final-step">
+      <div class="step-title"><span>5</span><strong>同步回设计器</strong></div>
+      <button id="syncDesignerBtn" class="primary" type="button" disabled>同步文案到设计器</button>
+      <p class="note">同步后只进入文案预览列表，不会自动覆盖；确认后再在设计器中应用。</p>
+    </section>
+
+    <footer id="statusBar" class="status-bar">准备就绪</footer>
+  </main>
+  <script src="workflow_utils.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
